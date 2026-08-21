@@ -19,6 +19,8 @@ python "<skill-dir>/scripts/run_tool.py" <helper> [arguments]
 
 The dispatcher checks the requested helper's actual imports, tries the current interpreter first, then discovers other installed Python interpreters. It prints the interpreter it selected. Do not conclude that a package is absent from the system after testing only one `python` executable, and do not silently install packages. If no compatible interpreter exists, report the checked interpreters and use `<skill-dir>/requirements.txt` only after environment changes are authorized. `RECONSTRUCT_EDITABLE_FIGURE_PYTHON` may explicitly select an absolute Python executable when needed.
 
+Pixel-assisted helpers use CairoSVG and therefore also need the native Cairo library. On Windows this is commonly supplied by a GTK runtime; follow CairoSVG's platform installation guidance rather than assuming the Python wheel alone provides the DLL. Deterministic JSON/XML validation helpers do not require Cairo.
+
 Treat supplied SVGs as untrusted input. The validators and render helpers reject active content, external resources, local file references, and linked stylesheets. When a genuine raster-native component must remain in the deliverable, keep it as a scoped `<image>` with embedded base64 raster data rather than a file or network URL.
 
 ## Essential invariants

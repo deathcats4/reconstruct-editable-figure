@@ -26,7 +26,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
       - name: Check helper environment
+        if: runner.os == 'Linux'
         run: python scripts/run_tool.py check_env
+      - name: Check deterministic SVG helper on Windows
+        if: runner.os == 'Windows'
+        run: python scripts/run_tool.py validate_svg --help
       - name: Compile Python sources
         run: python -m compileall -q scripts tests
       - name: Run unit tests

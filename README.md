@@ -27,6 +27,8 @@ The pixel-assisted helpers require Python 3.10 or newer and the packages in `req
 python -m pip install -r ~/.codex/skills/reconstruct-editable-figure/requirements.txt
 ```
 
+CairoSVG also needs the native Cairo library. Linux runners normally provide it; on macOS, install `cairo` and `libffi` (for example with Homebrew), and on Windows install Cairo through a GTK runtime before running the pixel-assisted helpers. See the [CairoSVG installation documentation](https://cairosvg.org/documentation/index.html) for current platform instructions.
+
 The deterministic JSON/XML gates can still run without the optional image packages. The dispatcher searches installed Python interpreters and only invokes an allowlisted helper; it never installs packages automatically.
 
 ## Use
@@ -60,6 +62,8 @@ Run the tests from the repository root:
 ```bash
 python -m unittest discover -s tests -v
 ```
+
+CI exercises the complete helper environment on Ubuntu and Python-level compatibility on Windows. Windows jobs compile all sources, run the unit suite, and exercise a deterministic SVG helper without assuming a system-wide GTK/Cairo installation.
 
 Validate the skill metadata with Codex's `skill-creator` validator when available:
 
