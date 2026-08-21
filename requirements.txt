@@ -1,0 +1,7 @@
+# Pixel-assisted inspection, rendering, comparison, and refinement helpers.
+# Python 3.10+ is required by the current supported Pillow/CairoSVG releases.
+numpy>=2.0
+Pillow>=12.3.0
+opencv-python-headless>=5.0.0.93
+lxml>=6.1.2
+CairoSVG>=2.9.0

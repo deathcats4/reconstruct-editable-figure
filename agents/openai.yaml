@@ -1,0 +1,6 @@
+interface:
+  display_name: "Editable Figure Reconstruction"
+  short_description: "Instance-faithful reference-to-editable-SVG reconstruction"
+  default_prompt: "Use $reconstruct-editable-figure to rebuild this reference as an instance-faithful editable SVG, adapting priorities to what carries visual meaning and using tools only where they improve judgment."
+policy:
+  allow_implicit_invocation: true
