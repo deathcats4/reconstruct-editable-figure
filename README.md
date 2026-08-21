@@ -43,13 +43,10 @@ The complete workflow and helper commands are in [`SKILL.md`](SKILL.md). Detaile
 
 ## Security and privacy
 
-- The repository contains no API keys, user data, reference figures, telemetry, analytics, or upload code.
-- Helpers operate on local paths supplied by the user and write only to explicitly selected output locations.
-- SVG inputs are preflighted before rendering. DOCTYPE declarations, external XML stylesheets, scripts, `foreignObject`, event handlers, network URLs, local file references, linked SVGs, and CSS imports are rejected. Embedded base64 raster images are allowed for honest local raster components.
-- The dispatcher uses argument arrays without a shell and accepts only helper names in its fixed allowlist.
-- Python bytecode, caches, QA outputs, and virtual environments are excluded from version control.
-
-SVG and raster parsers still process complex, potentially large files. Use normal resource limits when accepting untrusted uploads in a shared or server environment.
+- Processing is local: helpers read the reference and workspace paths you provide and write only to the output paths you select. No upload or analytics service is required.
+- Before rendering, SVG inputs are checked and unsafe content is rejected, including DOCTYPE declarations, external XML stylesheets, scripts, `foreignObject`, event handlers, network URLs, local file references, linked SVGs, and CSS imports. Embedded base64 raster images are allowed for honest local raster components.
+- The dispatcher runs only the bundled, allowlisted helpers and does not install packages automatically.
+- Keep normal resource limits when processing complex or very large untrusted files.
 
 ## Copyright responsibility
 
