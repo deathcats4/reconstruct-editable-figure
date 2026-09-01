@@ -11,6 +11,7 @@ import argparse
 import importlib
 import importlib.metadata
 import json
+import locale
 import os
 import re
 import shutil
@@ -31,6 +32,8 @@ PACKAGE_BY_MODULE = {
     "cv2": "opencv-python-headless",
     "lxml": "lxml",
     "cairosvg": "CairoSVG",
+    "pdfplumber": "pdfplumber",
+    "pypdfium2": "pypdfium2",
 }
 
 MINIMUM_VERSION_BY_MODULE = {
@@ -39,20 +42,33 @@ MINIMUM_VERSION_BY_MODULE = {
     "cv2": "5.0.0.93",
     "lxml": "6.1.2",
     "cairosvg": "2.9.0",
+    "pdfplumber": "0.11.7",
+    "pypdfium2": "4.30.0",
 }
+
+PIXEL_MODULES = ("numpy", "PIL", "cv2", "lxml", "cairosvg")
 
 # Keep the deterministic JSON/XML gates usable without optional packages.
 TOOL_REQUIREMENTS = {
     "check_env": tuple(PACKAGE_BY_MODULE),
     "inspect_figure": ("cv2", "numpy", "PIL"),
+    "inventory_raster": ("cv2", "numpy", "PIL"),
     "recover_flat_object": ("cv2", "numpy", "PIL"),
+    "recover_object": ("cv2", "numpy", "PIL"),
     "render_svg": ("PIL", "cairosvg"),
     "compare_figure": ("cv2", "numpy", "PIL", "cairosvg"),
-    "compare_element": tuple(PACKAGE_BY_MODULE),
-    "refine_object_with_prior": tuple(PACKAGE_BY_MODULE),
+    "compare_element": PIXEL_MODULES,
+    "refine_object_with_prior": PIXEL_MODULES,
     "check_geometry_evidence": (),
-    "check_final_audit": (),
+    "check_final_review": (),
+    "figure_pipeline": (),
+    "extract_text": (),
+    "export_roi_atlas": ("PIL",),
+    "check_roi_review": ("PIL",),
+    "prepare_source": ("PIL", "cairosvg", "pdfplumber", "pypdfium2"),
     "validate_svg": (),
+    "check_editable_svg": (),
+    "export_editable_svg": (),
 }
 
 
@@ -111,6 +127,19 @@ def _parse_py_launcher(output: str) -> Iterable[str]:
             yield match.group(1).strip().strip('"')
 
 
+def _decode_process_output(data: bytes | None) -> str:
+    """Decode Windows launcher output without assuming the active ANSI code page."""
+    if not data:
+        return ""
+    encodings = ("utf-8", locale.getpreferredencoding(False))
+    for encoding in dict.fromkeys(encodings):
+        try:
+            return data.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    return data.decode(encodings[-1], errors="replace")
+
+
 def _deduplicate(candidates: Iterable[str]) -> list[Path]:
     result: list[Path] = []
     seen: set[str] = set()
@@ -147,12 +176,12 @@ def python_candidates() -> list[Path]:
         completed = subprocess.run(
             [launcher, "-0p"],
             capture_output=True,
-            text=True,
             timeout=10,
             check=False,
         )
         if completed.returncode == 0:
-            raw.extend(_parse_py_launcher(completed.stdout + completed.stderr))
+            output = _decode_process_output(completed.stdout + completed.stderr)
+            raw.extend(_parse_py_launcher(output))
 
     for command in ("python3", "python"):
         executable = shutil.which(command)
@@ -165,12 +194,11 @@ def python_candidates() -> list[Path]:
             completed = subprocess.run(
                 [where, "python"],
                 capture_output=True,
-                text=True,
                 timeout=10,
                 check=False,
             )
             if completed.returncode == 0:
-                raw.extend(completed.stdout.splitlines())
+                raw.extend(_decode_process_output(completed.stdout).splitlines())
 
     return _deduplicate(raw)
 

@@ -1,6 +1,8 @@
 interface:
   display_name: "Editable Figure Reconstruction"
-  short_description: "Instance-faithful reference-to-editable-SVG reconstruction"
-  default_prompt: "Use $reconstruct-editable-figure to rebuild this reference as an instance-faithful editable SVG, adapting priorities to what carries visual meaning and using tools only where they improve judgment."
+  short_description: "One-to-one editable SVG reconstruction"
+  default_prompt: "Use $reconstruct-editable-figure to rebuild this reference as a one-to-one faithful editable SVG while preserving the observed geometry of each visible instance without unnecessary process."
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
 policy:
   allow_implicit_invocation: true

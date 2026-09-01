@@ -5,3 +5,5 @@ Pillow>=12.3.0
 opencv-python-headless>=5.0.0.93
 lxml>=6.1.2
 CairoSVG>=2.9.0
+pdfplumber>=0.11.7
+pypdfium2>=4.30.0
