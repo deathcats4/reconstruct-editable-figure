@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 
+from _domain import CARRIERS, COMPONENT_CARRIERS, RELATION_ROUTE_CARRIERS
+
 
 DRAWABLE_TAGS = {
     "path",
@@ -23,34 +25,10 @@ DRAWABLE_TAGS = {
 CENTERLINE_TAGS = {"path", "line", "polyline"}
 PRIMITIVE_TAGS = {"rect", "circle", "ellipse", "line", "polyline", "polygon"}
 SILHOUETTE_TAGS = {"path", "polygon", "rect", "circle", "ellipse"}
-ALLOWED_CARRIERS = {
-    "stroke-centerline",
-    "filled-silhouette",
-    "outlined-silhouette",
-    "native-primitive",
-    "editable-text",
-    "multi-part",
-    "repeated-master",
-    "composite",
-    "local-raster",
-    "relation",
-}
 ALLOWED_MARKER_MODES = {"none", "start", "end", "both", "any"}
 ALLOWED_DASH_MODES = {"solid", "dashed", "mixed"}
-ALLOWED_COMPONENT_CARRIERS = {
-    "stroke-centerline",
-    "filled-silhouette",
-    "outlined-silhouette",
-    "native-primitive",
-    "editable-text",
-    "composite",
-    "local-raster",
-}
-ALLOWED_RELATION_ROUTE_CARRIERS = {
-    "stroke-centerline",
-    "filled-silhouette",
-    "outlined-silhouette",
-}
+ALLOWED_COMPONENT_CARRIERS = COMPONENT_CARRIERS
+ALLOWED_RELATION_ROUTE_CARRIERS = RELATION_ROUTE_CARRIERS
 
 _URL_REF_RE = re.compile(r"url\(\s*['\"]?#([^)'\"\s]+)['\"]?\s*\)", re.I)
 _ANY_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)", re.I | re.S)
@@ -585,9 +563,9 @@ def validate_representation_entries(
             representation = {}
 
         carrier = representation.get("carrier")
-        if carrier not in ALLOWED_CARRIERS:
+        if carrier not in CARRIERS:
             issues.append(
-                "carrier must be one of " + ", ".join(sorted(ALLOWED_CARRIERS))
+                "carrier must be one of " + ", ".join(sorted(CARRIERS))
             )
 
         evidence = representation.get("evidence")
@@ -784,6 +762,8 @@ def validate_representation_entries(
                 issues.append(f"master SVG id does not exist: {master_svg_id}")
             if len(instance_svg_ids) < 2:
                 issues.append("repeated-master requires at least two instance_svg_ids")
+            if len(instance_svg_ids) != len(set(instance_svg_ids)):
+                issues.append("repeated-master instance_svg_ids must be unique")
             if not isinstance(source_instance_id, str) or not source_instance_id.strip():
                 issues.append("repeated-master requires source_instance_svg_id")
             elif source_instance_id not in instance_svg_ids:
@@ -806,6 +786,27 @@ def validate_representation_entries(
                 if isinstance(master_svg_id, str) and referenced_master != master_svg_id:
                     issues.append(
                         f"instance {instance_svg_id!r} references #{referenced_master}, not #{master_svg_id}"
+                    )
+            if isinstance(master_svg_id, str) and master_svg_id.strip():
+                actual_instance_ids: list[str] = []
+                anonymous_instances = 0
+                for element in root.iter():
+                    if local_name(element) != "use" or _href_reference(element) != master_svg_id:
+                        continue
+                    element_id = element.get("id")
+                    if element_id:
+                        actual_instance_ids.append(element_id)
+                    else:
+                        anonymous_instances += 1
+                if anonymous_instances:
+                    issues.append(
+                        f"repeated-master has {anonymous_instances} anonymous <use> instance(s) referencing #{master_svg_id}"
+                    )
+                undeclared = sorted(set(actual_instance_ids) - set(instance_svg_ids))
+                if undeclared:
+                    issues.append(
+                        "undeclared <use> instance(s) reference the master: "
+                        + ", ".join(undeclared)
                     )
 
         elif carrier == "local-raster" and targets:

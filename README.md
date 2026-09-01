@@ -1,75 +1,49 @@
-# Reconstruct Editable Figure
+# 可编辑图件重建
 
-A Codex skill for rebuilding scientific and technical figures as instance-faithful, meaningfully editable SVGs. It combines reference-locked geometry evidence, representation contracts, pixel-assisted helpers, and explicit final QA gates.
+将已有的科学图件、技术图解或流程示意图，重建为忠于原图、可继续编辑的 SVG。
 
-The reference remains the source of truth: the workflow is for reconstruction, not redesign, generic icon substitution, or hiding the source image behind a nominal SVG.
+它关注的不是“画一个意思差不多的新图”，而是尽可能保留原图中每个可见对象真实呈现出来的轮廓、姿态、比例、位置、颜色、层级、连接关系与文字。
 
-## Highlights
+## 适合处理
 
-- Preserves distinctive silhouettes, relationships, arrows, labels, overlap, and layer order.
-- Requires persistent geometry evidence for identity-bearing Tier A objects before detailed drafting.
-- Validates SVG structure and semantic carriers such as centerlines, editable text, native primitives, multi-part objects, and repeated masters.
-- Provides optional raster inspection, rendering, recovery, comparison, and refinement helpers.
-- Blocks whole-image raster shortcuts and requires a structured final audit.
+- 论文中的机制图、实验流程图和多面板图件
+- 技术路线图、工程示意图和结构图
+- PNG、JPEG、WebP、PDF 或 SVG 格式的现有图件
+- 需要放大、改字、换色、拆分对象或继续排版的图片
+- 只重建原图中的某个面板或指定区域
 
-## Install
+如果只有文字描述、没有参考图，更适合从头设计新图，而不是使用这个 skill。
 
-Clone the repository into your Codex skills directory:
+## 重建结果
 
-```bash
-git clone https://github.com/deathcats4/reconstruct-editable-figure.git ~/.codex/skills/reconstruct-editable-figure
-python ~/.codex/skills/reconstruct-editable-figure/scripts/run_tool.py check_env
-```
+主要交付文件为 `editable.svg`：
 
-The pixel-assisted helpers require Python 3.10 or newer and the packages in `requirements.txt`:
+- 画布与原图一致
+- 主要对象可以分别选择和编辑
+- 可靠可辨的文字保留为可编辑文本
+- 箭头方向、连接关系、遮挡与前后层级得到保留
+- 重复出现的对象仍按各自在原图中的实际形态重建
+- 不用整张原图作为隐藏底图冒充矢量结果
 
-```bash
-python -m pip install -r ~/.codex/skills/reconstruct-editable-figure/requirements.txt
-```
+如果原图存在无法辨认的文字、被遮挡的结构或无法可靠恢复的信息，会明确说明，而不会自行猜测。
 
-CairoSVG also needs the native Cairo library. Linux runners normally provide it; on macOS, install `cairo` and `libffi` (for example with Homebrew), and on Windows install Cairo through a GTK runtime before running the pixel-assisted helpers. See the [CairoSVG installation documentation](https://cairosvg.org/documentation/index.html) for current platform instructions.
+## 如何使用
 
-The deterministic JSON/XML gates can still run without the optional image packages. The dispatcher searches installed Python interpreters and only invokes an allowlisted helper; it never installs packages automatically.
+提供参考图，并说明需要重建整张图还是其中某个区域。例如：
 
-## Use
+> 使用 `$reconstruct-editable-figure`，把这张图忠实重建为可编辑 SVG。保留原始画布、文字、箭头关系和每个对象的实际形态。
 
-Invoke the skill in Codex with a reference figure attached or available in the current workspace:
+也可以补充你关心的要求，例如：
 
-```text
-Use $reconstruct-editable-figure to rebuild this reference as an editable SVG.
-```
+- “只重建右侧面板。”
+- “中文标签保持可编辑。”
+- “请特别检查箭头方向和对象遮挡关系。”
+- “这张图需要保留完整审查记录。”
 
-The complete workflow and helper commands are in [`SKILL.md`](SKILL.md). Detailed schemas and decision guides are under [`references/`](references/).
+## 工作方式
 
-## Security and privacy
+通常采用标准方式完成：先理解整张图的结构，再按合适的对象组逐步重建，放回全图检查位置、比例、层级和关系，最后验证 SVG 的可编辑性与可移植性。
 
-- Processing is local: helpers read the reference and workspace paths you provide and write only to the output paths you select. No upload or analytics service is required.
-- Before rendering, SVG inputs are checked and unsafe content is rejected, including DOCTYPE declarations, external XML stylesheets, scripts, `foreignObject`, event handlers, network URLs, local file references, linked SVGs, and CSS imports. Embedded base64 raster images are allowed for honest local raster components.
-- The dispatcher runs only the bundled, allowlisted helpers and does not install packages automatically.
-- Keep normal resource limits when processing complex or very large untrusted files.
+对于非常简单的图，可以采用轻量方式。只有在明确需要完整追踪记录、可恢复过程和独立复核时，才采用审查方式。
 
-## Copyright responsibility
-
-This project provides reconstruction tooling; it does not grant rights to source figures. Only reproduce, adapt, or distribute material when you have the necessary permission or a valid legal basis. No third-party reference artwork or paper figure is included in this repository.
-
-## Development
-
-Run the tests from the repository root:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-CI exercises the complete helper environment on Ubuntu and Python-level compatibility on Windows. Windows jobs compile all sources, run the unit suite, and exercise a deterministic SVG helper without assuming a system-wide GTK/Cairo installation.
-
-Validate the skill metadata with Codex's `skill-creator` validator when available:
-
-```bash
-python /path/to/skill-creator/scripts/quick_validate.py .
-```
-
-Runtime dependencies and their licenses are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-## License
-
-Released under the [MIT License](LICENSE).
+无论采用哪种方式，目标都不变：以参考图为准，忠实重建，不凭类别印象替换真实形态，也不把无法确认的信息想当然地补出来。

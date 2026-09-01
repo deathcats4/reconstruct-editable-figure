@@ -8,6 +8,8 @@ import struct
 from pathlib import Path
 from typing import Any, Iterable
 
+from _domain import COMPONENT_CARRIERS
+
 
 ALLOWED_GEOMETRY_SOURCES = {
     "contour",
@@ -19,15 +21,7 @@ ALLOWED_GEOMETRY_SOURCES = {
     "text-layout",
     "raster-placement",
 }
-ALLOWED_COMPONENT_CARRIERS = {
-    "stroke-centerline",
-    "filled-silhouette",
-    "outlined-silhouette",
-    "native-primitive",
-    "editable-text",
-    "composite",
-    "local-raster",
-}
+ALLOWED_COMPONENT_CARRIERS = COMPONENT_CARRIERS
 ALLOWED_REFERENCE_ARTIFACT_ROLES = {
     "reference-crop",
     "reference-mask",
